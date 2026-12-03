@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../models/meal.dart';
 import '../services/meal_api.dart';
+import 'meal_detail_screen.dart';
 
 class MealListScreen extends StatefulWidget {
   final String category;
@@ -65,6 +66,17 @@ class _MealListScreenState extends State<MealListScreen> {
           return ListTile(
             leading: Image.network(meal.imageUrl, width: 56, height: 56),
             title: Text(meal.name),
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => MealDetailScreen(
+                    mealId: meal.id,
+                    mealName: meal.name,
+                  ),
+                ),
+              );
+            },
           );
         },
       );

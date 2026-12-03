@@ -31,4 +31,19 @@ class MealApi {
     if (list == null) return [];
     return list.map((json) => Meal.fromJson(json)).toList();
   }
+
+  Future<Meal> fetchMealById(String id) async {
+    final response = await http.get(Uri.parse('$baseUrl/lookup.php?i=$id'));
+
+    if (response.statusCode != 200) {
+      throw Exception('Failed to load meal');
+    }
+
+    final data = jsonDecode(response.body);
+    final List? list = data['meals'];
+    if (list == null || list.isEmpty) {
+      throw Exception('Meal not found');
+    }
+    return Meal.fromJson(list.first);
+  }
 }
