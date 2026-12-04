@@ -12,11 +12,12 @@ class MainScreen extends StatefulWidget {
 
 class _MainScreenState extends State<MainScreen> {
   int _currentIndex = 0;
+  final GlobalKey<FavoritesScreenState> _favoritesKey = GlobalKey();
 
-  final List<Widget> _pages = const [
-    HomeScreen(),
-    SearchScreen(),
-    FavoritesScreen(),
+  late final List<Widget> _pages = [
+    const HomeScreen(),
+    const SearchScreen(),
+    FavoritesScreen(key: _favoritesKey),
   ];
 
   @override
@@ -33,6 +34,9 @@ class _MainScreenState extends State<MainScreen> {
           setState(() {
             _currentIndex = index;
           });
+          if (index == 2) {
+            _favoritesKey.currentState?.loadFavorites();
+          }
         },
         destinations: const [
           NavigationDestination(icon: Icon(Icons.home), label: 'Home'),

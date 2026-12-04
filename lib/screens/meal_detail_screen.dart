@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../models/meal.dart';
+import '../services/favorites_storage.dart';
 import '../services/meal_api.dart';
 
 class MealDetailScreen extends StatefulWidget {
@@ -17,7 +18,9 @@ class MealDetailScreen extends StatefulWidget {
 
 class _MealDetailScreenState extends State<MealDetailScreen> {
   final MealApi _api = MealApi();
+  final FavoritesStorage _storage = FavoritesStorage();
   Meal? _meal;
+  bool _isFavorite = false;
   bool _isLoading = true;
   String? _error;
 
@@ -34,8 +37,10 @@ class _MealDetailScreenState extends State<MealDetailScreen> {
     });
     try {
       final meal = await _api.fetchMealById(widget.mealId);
+      final favorite = await _storage.isFavorite(meal.id);
       setState(() {
         _meal = meal;
+        _isFavorite = favorite;
         _isLoading = false;
       });
     } catch (e) {
@@ -44,6 +49,15 @@ class _MealDetailScreenState extends State<MealDetailScreen> {
         _isLoading = false;
       });
     }
+  }
+
+  Future<void> _toggleFavorite() async {
+    final meal = _meal;
+    if (meal == null) return;
+    final nowFavorite = await _storage.toggleFavorite(meal);
+    setState(() {
+      _isFavorite = nowFavorite;
+    });
   }
 
   @override
@@ -95,7 +109,19 @@ class _MealDetailScreenState extends State<MealDetailScreen> {
       );
     }
     return Scaffold(
-      appBar: AppBar(title: Text(widget.mealName)),
+      appBar: AppBar(
+        title: Text(widget.mealName),
+        actions: [
+          if (_meal != null)
+            IconButton(
+              icon: Icon(
+                _isFavorite ? Icons.favorite : Icons.favorite_border,
+                color: _isFavorite ? Colors.red : null,
+              ),
+              onPressed: _toggleFavorite,
+            ),
+        ],
+      ),
       body: body,
     );
   }
