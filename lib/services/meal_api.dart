@@ -46,4 +46,18 @@ class MealApi {
     }
     return Meal.fromJson(list.first);
   }
+
+  Future<List<Meal>> searchMeals(String query) async {
+    final response = await http
+        .get(Uri.parse('$baseUrl/search.php?s=${Uri.encodeComponent(query)}'));
+
+    if (response.statusCode != 200) {
+      throw Exception('Failed to search meals');
+    }
+
+    final data = jsonDecode(response.body);
+    final List? list = data['meals'];
+    if (list == null) return [];
+    return list.map((json) => Meal.fromJson(json)).toList();
+  }
 }
